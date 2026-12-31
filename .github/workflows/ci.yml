@@ -123,7 +123,9 @@ jobs:
           disable-animations: false # the package stops moving when they are off
           ram-size: 4096M
           cores: 4
-          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          # Without -HardwareDecoder the emulator looks for a graphics card to
+          # decode video, and dies because the runner has none.
+          emulator-options: -no-window -gpu swiftshader_indirect -feature -HardwareDecoder -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           working-directory: example
           # One line for each test as it ends. The GitHub report lists tests as
           # passed even when the emulator died in the middle.
