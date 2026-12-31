@@ -14,11 +14,6 @@ class NewYearScene extends EventScene {
   void paintStill(Canvas canvas, SceneFrame f) {
     final u = f.u;
     final g = f.h - 22 * u;
-    final sky = Rect.fromLTRB(0, f.h - 220 * u, f.w, f.h);
-    canvas.drawRect(
-      sky,
-      down(sky, [ink(0x3B4CC0, 0), ink(0x4A55C8, 0.3), ink(0x9A5AC0, 0.45)]),
-    );
     _city(canvas, f, g, 0.72, 0x34479A, 0x1B2660, 50, 0.35);
     _city(canvas, f, g, 1, 0x1F2C68, 0x0B1130, 80, 0.85);
     final floor = Rect.fromLTRB(0, g - 1, f.w, f.h);

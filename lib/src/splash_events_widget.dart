@@ -102,6 +102,8 @@ class _SplashEventsState extends State<SplashEvents>
   bool _leaving = false;
   bool _gone = false;
 
+  bool get _light => widget.splash.background.computeLuminance() > 0.5;
+
   bool get _still => WidgetsBinding
       .instance
       .platformDispatcher
@@ -354,9 +356,7 @@ class _SplashEventsState extends State<SplashEvents>
     return FadeTransition(
       opacity: ReverseAnimation(_out),
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: widget.splash.background.computeLuminance() > 0.5
-            ? SystemUiOverlayStyle.dark
-            : SystemUiOverlayStyle.light,
+        value: _light ? SystemUiOverlayStyle.dark : SystemUiOverlayStyle.light,
         child: Semantics(
           button: widget.allowSkip,
           label: widget.allowSkip
@@ -376,7 +376,7 @@ class _SplashEventsState extends State<SplashEvents>
                 children: [
                   if (_shown) ...[
                     _buildBase(),
-                    EventLayer(campaign: _campaign),
+                    EventLayer(campaign: _campaign, onLight: _light),
                     if (widget.allowSkip && widget.skipLabel != null)
                       _SkipHint(widget.skipLabel!),
                   ],

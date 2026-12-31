@@ -34,14 +34,19 @@ void main() {
         events: EventConfig(
           event: event,
           manifestUrl: manifestUrl,
-          logoSize: 110,
+          logoSize: Size(110, 110),
           onError: (e, _) => errors.add(e),
         ),
         onFinished: finished.complete,
         child: const MaterialApp(home: Text('home')),
       ),
     );
-    await during?.call();
+    try {
+      await during?.call();
+    } on TestFailure {
+      // The reason is in what the package reported.
+      fail('The splash did not show. Reported: $errors');
+    }
     await tester.runAsync(
       () => finished.future.timeout(const Duration(seconds: 60)),
     );

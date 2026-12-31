@@ -10,7 +10,7 @@ const double stillMoment = 2.6;
 /// The measures one frame is drawn with.
 class SceneFrame {
   /// Works out the scale from [size].
-  SceneFrame(this.size, this.topInset, this.logoSize)
+  SceneFrame(this.size, this.topInset, {this.logoSize, this.onLight = false})
     : u = math
           .min(size.width / 390, size.height / 780)
           .clamp(0.45, 1.9)
@@ -22,8 +22,11 @@ class SceneFrame {
   /// The status bar or notch, which stays free.
   final double topInset;
 
-  /// The side of the logo in the middle, or null.
-  final double? logoSize;
+  /// The size of the logo in the middle, or null.
+  final Size? logoSize;
+
+  /// Whether the splash is so light that white would not be seen on it.
+  final bool onLight;
 
   /// One design unit: 1 on a phone that is 390 wide.
   final double u;
@@ -38,7 +41,8 @@ class SceneFrame {
 /// The drawing of an event.
 ///
 /// The middle of the screen belongs to the logo and the name of the app, so
-/// scenery keeps to the top and the bottom. Only small particles cross it.
+/// scenery keeps to the top and the bottom. Only small particles cross it. A
+/// scene never colours the background: that is the brand of the app.
 abstract class EventScene {
   /// Creates a scene.
   const EventScene();
@@ -84,6 +88,7 @@ class ScenePainter extends CustomPainter {
     required this.cache,
     this.topInset = 0,
     this.logoSize,
+    this.onLight = false,
   }) : super(repaint: seconds);
 
   /// The drawing.
@@ -99,12 +104,15 @@ class ScenePainter extends CustomPainter {
   final double topInset;
 
   /// See [SceneFrame.logoSize].
-  final double? logoSize;
+  final Size? logoSize;
+
+  /// See [SceneFrame.onLight].
+  final bool onLight;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
-    final f = SceneFrame(size, topInset, logoSize);
+    final f = SceneFrame(size, topInset, logoSize: logoSize, onLight: onLight);
     cache.draw(canvas, (scene, size, topInset), (c) => scene.paintStill(c, f));
     scene.paintMoving(canvas, f, seconds.value);
   }
@@ -113,5 +121,6 @@ class ScenePainter extends CustomPainter {
   bool shouldRepaint(ScenePainter old) =>
       old.scene != scene ||
       old.topInset != topInset ||
-      old.logoSize != logoSize;
+      old.logoSize != logoSize ||
+      old.onLight != onLight;
 }

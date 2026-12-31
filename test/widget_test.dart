@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:splash_events/splash_events.dart';
@@ -39,7 +40,10 @@ class MemoryStore extends SplashStore {
   Future<void> dropVideo(File file) async => dropped++;
 }
 
-const app = MaterialApp(home: Scaffold(body: Text('home')));
+const app = Directionality(
+  textDirection: TextDirection.ltr,
+  child: Text('home'),
+);
 const url = 'https://example.com/splash_events.json';
 const film = Splash.network('https://example.com/a.mp4');
 
@@ -120,8 +124,9 @@ void main() {
     tester,
   ) async {
     var pressed = 0;
-    final button = MaterialApp(
-      home: GestureDetector(onTap: () => pressed++, child: const Text('home')),
+    final button = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => pressed++,
     );
     await tester.pumpWidget(
       gate(const Splash.asset('assets/intro.mp4'), child: button),
@@ -295,7 +300,7 @@ void main() {
   group('live changes:', () {
     Widget over([EventConfig? events]) => SplashEventOverlay(
       events: events ?? config(event: SplashEvent.christmas, live: true),
-      child: const ColoredBox(color: Colors.black),
+      child: const ColoredBox(color: Color(0xFF000000)),
     );
 
     testWidgets('a new event comes in without a new build', (tester) async {
@@ -420,6 +425,35 @@ void main() {
   });
 
   for (final event in SplashEvent.builtIn) {
+    testWidgets('${event.id} leaves the colour of the brand alone', (
+      tester,
+    ) async {
+      const size = Size(390, 844);
+      const brand = 0xFFF55905;
+      late final ByteData pixels;
+      await tester.runAsync(() async {
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(recorder)
+          ..drawRect(Offset.zero & size, Paint()..color = const Color(brand));
+        ScenePainter(
+          scene: event.scene!,
+          seconds: ValueNotifier<double>(5),
+          cache: ScenePictureCache(),
+        ).paint(canvas, size);
+        final image = await recorder.endRecording().toImage(390, 844);
+        pixels = (await image.toByteData())!;
+      });
+      // From the scenery at the top to the scenery at the bottom.
+      var same = 0;
+      for (var y = 270; y < 620; y++) {
+        for (var x = 0; x < 390; x++) {
+          final rgba = pixels.getUint32((y * 390 + x) * 4);
+          if (rgba == 0xF55905FF) same++;
+        }
+      }
+      expect(same / (350 * 390), greaterThan(0.95));
+    });
+
     testWidgets('${event.id} draws on every size', (tester) async {
       addTearDown(tester.view.reset);
       for (final size in const [
@@ -435,7 +469,7 @@ void main() {
         await tester.pumpWidget(
           SplashEventOverlay(
             key: ValueKey<Size>(size),
-            events: EventConfig(event: event, logoSize: 96),
+            events: EventConfig(event: event, logoSize: const Size(96, 96)),
             child: const SizedBox.expand(),
           ),
         );

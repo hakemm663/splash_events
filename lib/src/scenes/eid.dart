@@ -14,11 +14,6 @@ class EidAlFitrScene extends EventScene {
   void paintStill(Canvas canvas, SceneFrame f) {
     final u = f.u;
     final g = f.h - 30 * u;
-    final dusk = Rect.fromLTRB(0, f.h - 230 * u, f.w, f.h);
-    canvas.drawRect(
-      dusk,
-      down(dusk, [ink(0x7B3F8C, 0), ink(0xB4567E, 0.38), ink(0xF0955C, 0.6)]),
-    );
     crescent(
       canvas,
       Offset(math.max(74 * u, f.w * 0.2), f.topInset + 104 * u),
@@ -71,9 +66,7 @@ class EidAlAdhaScene extends EventScene {
   void paintStill(Canvas canvas, SceneFrame f) {
     final u = f.u;
     final g = _ground(f);
-    groundShade(canvas, f, f.h - 200 * u, 0x0A2436);
     crescent(canvas, Offset(f.w * 0.78, f.topInset + 74 * u), 34 * u);
-    glow(canvas, Offset(f.w * 0.5, g - 20 * u), 200 * u, 0xFFC36B, 0.2);
     final width = math.min(f.w * 0.62, 260 * u);
     mosque(
       canvas,

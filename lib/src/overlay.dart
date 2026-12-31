@@ -64,7 +64,10 @@ class _SplashEventOverlayState extends State<SplashEventOverlay> {
 /// The event alone, without anything below it.
 class EventLayer extends StatelessWidget {
   /// Creates the layer.
-  const EventLayer({super.key, required this.campaign});
+  const EventLayer({super.key, required this.campaign, this.onLight = false});
+
+  /// Used when the settings do not say it.
+  final bool onLight;
 
   /// Says which event is on.
   final SplashCampaign campaign;
@@ -91,6 +94,8 @@ class EventLayer extends StatelessWidget {
                     key: ValueKey<String>(active.event.id),
                     event: active.event,
                     logoSize: config.logoSize,
+                    opacity: config.opacity,
+                    onLight: config.onLight ?? onLight,
                     greeting: config.showGreeting ? active.greeting : const {},
                   ),
           );
@@ -122,11 +127,15 @@ class _EventView extends StatefulWidget {
     super.key,
     required this.event,
     required this.logoSize,
+    required this.opacity,
+    required this.onLight,
     required this.greeting,
   });
 
   final SplashEvent event;
-  final double? logoSize;
+  final Size? logoSize;
+  final double opacity;
+  final bool onLight;
   final Map<String, String> greeting;
 
   @override
@@ -171,19 +180,23 @@ class _EventViewState extends State<_EventView>
       alignment: Alignment.topLeft,
       children: [
         RepaintBoundary(
-          child: scene == null
-              ? widget.event.builder!(context, _seconds)
-              : CustomPaint(
-                  isComplex: true,
-                  willChange: true,
-                  painter: ScenePainter(
-                    scene: scene,
-                    seconds: _seconds,
-                    cache: _cache,
-                    topInset: top,
-                    logoSize: widget.logoSize,
+          child: Opacity(
+            opacity: widget.opacity.clamp(0, 1),
+            child: scene == null
+                ? widget.event.builder!(context, _seconds)
+                : CustomPaint(
+                    isComplex: true,
+                    willChange: true,
+                    painter: ScenePainter(
+                      scene: scene,
+                      seconds: _seconds,
+                      cache: _cache,
+                      topInset: top,
+                      logoSize: widget.logoSize,
+                      onLight: widget.onLight,
+                    ),
                   ),
-                ),
+          ),
         ),
         if (widget.greeting.isNotEmpty)
           _Greeting(texts: widget.greeting, top: top),

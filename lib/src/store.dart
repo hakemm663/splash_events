@@ -111,7 +111,9 @@ class SplashStore {
       client.close();
     }
     for (final file in dir.listSync().whereType<File>()) {
-      if (file.path.endsWith('.mp4') && file.path != target.path) {
+      // By name: on Windows a listed path has other slashes than ours.
+      final name = file.uri.pathSegments.last;
+      if (name.endsWith('.mp4') && name != _videoName(video)) {
         await file.delete();
       }
     }

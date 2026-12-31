@@ -46,7 +46,7 @@ void _phone(Canvas canvas, Size size, SplashEvent event) {
     seconds: ValueNotifier<double>(_seconds),
     cache: ScenePictureCache(),
     topInset: size.width < size.height ? 47 : 0,
-    logoSize: logo,
+    logoSize: const Size(logo, logo),
   ).paint(canvas, size);
 }
 

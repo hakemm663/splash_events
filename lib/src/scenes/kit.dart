@@ -83,6 +83,7 @@ Path star(Offset c, double outer, double inner, int points, [double turn = 0]) {
 
 /// Small stars that twinkle in the upper part of the sky.
 void twinkles(Canvas canvas, SceneFrame f, double t, int count, int rgb) {
+  if (f.onLight) rgb = 0xD9962E;
   for (var i = 0; i < count; i++) {
     final c = Offset(rnd(i, 1) * f.w, f.topInset + rnd(i, 2) * f.h * 0.34);
     final beat = 0.5 + 0.5 * math.sin(t * (0.8 + rnd(i, 3) * 1.6) + i * 2.4);
@@ -107,7 +108,11 @@ void goldDust(Canvas canvas, SceneFrame f, double t, int count) {
     final light = math.sin(life * math.pi) * (0.35 + 0.65 * rnd(i, 8));
     final size = (1 + rnd(i, 9) * 1.8) * f.u;
     canvas.drawCircle(Offset(x, y), size * 2.6, fill(0xFFB84A, light * 0.16));
-    canvas.drawCircle(Offset(x, y), size, fill(0xFFE3A0, light * 0.9));
+    canvas.drawCircle(
+      Offset(x, y),
+      size,
+      fill(f.onLight ? 0xDB9A35 : 0xFFE3A0, light * 0.9),
+    );
   }
 }
 
@@ -161,9 +166,17 @@ void fireworks(Canvas canvas, SceneFrame f, double t) {
         canvas.drawLine(
           c + way * near * wobble + fall * 0.7,
           tip,
-          line(ring == 1 ? 0xFFF1D0 : rgb, 1.5 * f.u, 0.75 * fade),
+          line(
+            ring == 1 && !f.onLight ? 0xFFF1D0 : rgb,
+            1.5 * f.u,
+            0.75 * fade,
+          ),
         );
-        canvas.drawCircle(tip, 1.7 * f.u * fade, fill(0xFFFFFF, 0.9 * fade));
+        canvas.drawCircle(
+          tip,
+          1.7 * f.u * fade,
+          fill(f.onLight ? rgb : 0xFFFFFF, 0.9 * fade),
+        );
       }
     }
   }
@@ -531,15 +544,6 @@ void mosque(
   for (final x in const [38.0, 162.0]) {
     window(x - 1.4, 72, 2.8, 7);
   }
-}
-
-/// Darkens the lower edge, so that the scenery sits on something.
-void groundShade(Canvas canvas, SceneFrame f, double from, int rgb) {
-  final r = Rect.fromLTRB(0, from, f.w, f.h);
-  canvas.drawRect(
-    r,
-    down(r, [ink(rgb, 0), ink(rgb, 0.75), ink(rgb)], const [0, 0.55, 1]),
-  );
 }
 
 /// A line of hills across the whole width.

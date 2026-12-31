@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'event.dart';
 import 'manifest.dart';
 import 'store.dart';
@@ -11,6 +13,8 @@ class EventConfig {
     this.manifestUrl,
     this.customEvents = const [],
     this.logoSize,
+    this.opacity = 1,
+    this.onLight,
     this.showGreeting = false,
     this.onError,
   });
@@ -31,9 +35,17 @@ class EventConfig {
   /// Your own events, so that the manifest can start them by name.
   final List<SplashEvent> customEvents;
 
-  /// The side of a logo that sits in the middle of the splash. When set, the
+  /// The size of a logo that sits in the middle of the splash. When set, the
   /// Christmas event puts a hat on it.
-  final double? logoSize;
+  final Size? logoSize;
+
+  /// How strong the event is, from 0 to 1. Lower it for an event that stays
+  /// softly behind your brand. The splash itself never changes.
+  final double opacity;
+
+  /// Whether the splash is light, so that snow and stars must be darker to be
+  /// seen. Null asks the background colour of the splash.
+  final bool? onLight;
 
   /// Writes the greeting of the event near the top, in the phone's language.
   final bool showGreeting;

@@ -14,7 +14,6 @@ class EasterScene extends EventScene {
   void paintStill(Canvas canvas, SceneFrame f) {
     final u = f.u;
     final g = f.h - 42 * u;
-    glow(canvas, Offset(f.w / 2, f.h), 230 * u, 0xFFE9A0, 0.3);
     final grass = Rect.fromLTRB(0, g - 24 * u, f.w, f.h);
     canvas.drawPath(
       hills(f, g + 4 * u, 30 * u, 0.4),

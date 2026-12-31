@@ -142,7 +142,16 @@ any more. `video` only replaces the video of a `Splash.network`.
 | `eid_al_adha` | Sheep, a crescent, a mosque, lanterns |
 | `easter` | Painted eggs, flowers, butterflies |
 
-The scenery keeps to the top and the bottom. The middle belongs to your logo.
+### Your brand stays
+
+An event only adds drawings. It never colours, blurs or covers your background,
+and a test checks that for every event. The scenery keeps to the top and the
+bottom; the middle belongs to your logo.
+
+- `opacity: 0.5` makes the event softer, for a quiet hint.
+- On a light splash, snow and stars are drawn darker so that they can be seen.
+  This follows the `background` colour, or set `onLight`.
+- `logoSize: Size(230, 80)` puts the Christmas hat on a wide wordmark too.
 
 ### Your own event
 
@@ -176,7 +185,7 @@ runApp(
     events: const EventConfig(
       event: SplashEvent.christmas, // before the first download
       manifestUrl: 'https://example.com/splash_events.json',
-      logoSize: 96, // puts the hat on a logo in the middle
+      logoSize: Size(96, 96), // puts the hat on a logo in the middle
       showGreeting: true,
     ),
     ready: restoreSession(), // the last picture stays until this is done
@@ -195,6 +204,22 @@ SplashEventOverlay(
   child: MyIntro(),
 )
 ```
+
+## The same intro as your website
+
+When the website plays a video file, use its address in `Splash.network`: site
+and app then share one file.
+
+Many websites draw their intro with CSS instead, so there is no file. The
+repository has a tool that turns such an intro into an MP4, frame by frame
+(needs a Mac, Node 22 and Chrome):
+
+```sh
+node tool/record_web_intro.mjs https://example.com '.intro' 4.4 frames
+swift tool/encode_video.swift frames intro.mp4
+```
+
+Only record a website that is yours.
 
 ## Android 12, older Android, and iOS
 

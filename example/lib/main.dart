@@ -20,7 +20,7 @@ void main() => runApp(
     events: EventConfig(
       event: SplashEvent.christmas,
       manifestUrl: _manifestUrl,
-      logoSize: 110,
+      logoSize: Size(110, 110),
     ),
     skipLabel: 'Tap to skip',
     child: ExampleApp(),
@@ -78,7 +78,11 @@ class _GalleryPageState extends State<GalleryPage> {
       PageRouteBuilder<void>(
         pageBuilder: (_, _, _) => SplashEvents(
           splash: _splash,
-          events: EventConfig(event: event, logoSize: 110, showGreeting: true),
+          events: EventConfig(
+            event: event,
+            logoSize: const Size(110, 110),
+            showGreeting: true,
+          ),
           onFinished: navigator.pop,
           child: const SizedBox.expand(),
         ),

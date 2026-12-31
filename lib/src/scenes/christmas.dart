@@ -25,7 +25,6 @@ class ChristmasScene extends EventScene {
   void paintStill(Canvas canvas, SceneFrame f) {
     final u = f.u;
     final g = _ground(f);
-    glow(canvas, _tree(f) - Offset(0, 70 * u), 130 * u, 0xFFB65C, 0.28);
     final back = Rect.fromLTRB(0, g - 26 * u, f.w, f.h);
     canvas.drawPath(
       hills(f, g + 4 * u, 34 * u, 0.6),
@@ -282,6 +281,7 @@ class ChristmasScene extends EventScene {
   }
 
   void _snow(Canvas canvas, SceneFrame f, double t) {
+    final rgb = f.onLight ? 0x8DB3E2 : 0xFFFFFF;
     final count = (90 * f.w / (390 * f.u)).clamp(90, 170).toInt();
     for (var i = 0; i < count; i++) {
       final depth = rnd(i, 31);
@@ -291,18 +291,24 @@ class ChristmasScene extends EventScene {
           rnd(i, 33) * f.w +
           math.sin(t * (0.5 + depth * 0.6) + i * 1.3) * (8 + 14 * depth) * f.u;
       if (i % 13 == 0) {
-        _flake(canvas, Offset(x, y), (6 + depth * 6) * f.u, t * 0.4 + i, 0.75);
+        _flake(
+          canvas,
+          Offset(x, y),
+          (6 + depth * 6) * f.u,
+          t * 0.4 + i,
+          f.onLight ? 0x7FA9DD : 0xE8F4FF,
+        );
       } else {
         final r = (0.9 + depth * 2.3) * f.u;
         if (depth > 0.7) {
-          canvas.drawCircle(Offset(x, y), r * 1.9, fill(0xFFFFFF, 0.16));
+          canvas.drawCircle(Offset(x, y), r * 1.9, fill(rgb, 0.16));
         }
-        canvas.drawCircle(Offset(x, y), r, fill(0xFFFFFF, 0.4 + depth * 0.5));
+        canvas.drawCircle(Offset(x, y), r, fill(rgb, 0.4 + depth * 0.5));
       }
     }
   }
 
-  void _flake(Canvas canvas, Offset c, double r, double turn, double opacity) {
+  void _flake(Canvas canvas, Offset c, double r, double turn, int rgb) {
     final path = Path();
     for (var i = 0; i < 6; i++) {
       final a = turn + i * math.pi / 3;
@@ -322,11 +328,13 @@ class ChristmasScene extends EventScene {
         }
       }
     }
-    canvas.drawPath(path, line(0xE8F4FF, r * 0.11, opacity));
+    canvas.drawPath(path, line(rgb, r * 0.11, 0.75));
   }
 
   /// Drops on the upper right corner of the logo.
-  void _hat(Canvas canvas, SceneFrame f, double logo, double t) {
+  void _hat(Canvas canvas, SceneFrame f, Size box, double t) {
+    // A wide wordmark gets a hat for its height, not for its width.
+    final logo = math.min(box.width, box.height * 1.6);
     final p = ((t - 0.7) / 0.7).clamp(0.0, 1.0);
     if (p == 0) return;
     final land = 1 - math.pow(2, -9 * p) * math.cos(p * 8);
@@ -334,8 +342,8 @@ class ChristmasScene extends EventScene {
     canvas
       ..save()
       ..translate(
-        f.w / 2 + logo * 0.33,
-        f.h / 2 - logo * 0.43 - (1 - land) * logo * 0.7,
+        f.w / 2 + box.width / 2 - logo * 0.17,
+        f.h / 2 - box.height / 2 + logo * 0.07 - (1 - land) * logo * 0.7,
       )
       ..rotate(0.38);
     final cone = Path()
@@ -345,7 +353,7 @@ class ChristmasScene extends EventScene {
       ..cubicTo(s * 0.56, -s * 0.02, s * 0.46, -s * 0.12, s * 0.38, -s * 0.13)
       ..quadraticBezierTo(s * 0.44, -s * 0.06, s * 0.46, 0)
       ..close();
-    final box = cone.getBounds();
+    final around = cone.getBounds();
     canvas
       ..drawPath(cone.shift(Offset(0, s * 0.04)), fill(0x000000, 0.25 * p))
       ..drawPath(
@@ -355,7 +363,7 @@ class ChristmasScene extends EventScene {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [ink(0xFF5B58), ink(0xD3222C), ink(0x86101A)],
-          ).createShader(box),
+          ).createShader(around),
       );
     final brim = RRect.fromRectAndRadius(
       Rect.fromLTRB(-s * 0.54, -s * 0.09, s * 0.52, s * 0.11),

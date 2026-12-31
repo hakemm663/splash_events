@@ -19,10 +19,8 @@ class RamadanScene extends EventScene {
   void paintStill(Canvas canvas, SceneFrame f) {
     final u = f.u;
     final g = _ground(f);
-    groundShade(canvas, f, f.h - 190 * u, 0x0B1230);
     _arch(canvas, f);
     crescent(canvas, Offset(f.w * 0.3, f.topInset + 78 * u), 32 * u);
-    glow(canvas, Offset(f.w * 0.34, g - 30 * u), 190 * u, 0xFF9E3D, 0.24);
     final width = math.min(f.w * 0.64, 270 * u);
     mosque(
       canvas,
@@ -59,13 +57,12 @@ class RamadanScene extends EventScene {
       )
       ..cubicTo(f.w * 0.28, reach * 0.24, 12 * u, reach * 0.52, 0, reach)
       ..close();
-    final box = Rect.fromLTRB(0, 0, f.w, reach);
+    // Lines only: a filled arch would hide the colour of the brand.
     canvas
-      ..drawPath(frame, down(box, [ink(0x160F2B, 0.95), ink(0x3A2743, 0.9)]))
       ..save()
       ..clipPath(frame);
     final step = 23 * u;
-    final gold = line(0xE0AC5A, 0.9 * u, 0.42);
+    final gold = line(0xE0AC5A, 0.9 * u, 0.5);
     for (var y = 0.0; y < reach + step; y += step) {
       for (var x = f.w / 2 % step - step; x < f.w + step; x += step) {
         final c = Offset(x, y);
