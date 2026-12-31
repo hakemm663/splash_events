@@ -1,3 +1,9 @@
+## 0.1.1
+
+- README: how to switch events live without a server, from a branch of a public
+  GitHub repo. The code is the same as in 0.1.0.
+- First version published by GitHub Actions, from a tag.
+
 ## 0.1.0
 
 First release.
