@@ -1,5 +1,10 @@
 {
   "version": 1,
   "enabled": true,
-  "events": []
+  "events": [
+    {
+      "event": "ramadan",
+      "from": "2026-12-31"
+    }
+  ]
 }
