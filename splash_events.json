@@ -3,8 +3,9 @@
   "enabled": true,
   "events": [
     {
-      "event": "ramadan",
-      "from": "2026-12-31"
+      "event": "christmas",
+      "from": "2026-12-20",
+      "until": "2027-01-07"
     }
   ]
 }
