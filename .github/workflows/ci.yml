@@ -1,0 +1,221 @@
+name: ci
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main, development]
+  schedule:
+    - cron: '17 4 * * 1' # a new Flutter can break us without a change of ours
+  workflow_dispatch:
+  workflow_call: # publish.yml runs all of this on the release tag
+
+# A newer push to a pull request replaces the older run. Other runs get a group
+# of their own, because a shared group drops a waiting run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, ${{ matrix.flutter }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false # show every system that fails, not only the first
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        flutter: ['3.44.0', stable] # 3.44.0 = lowest that pubspec.yaml allows
+    steps:
+      # Actions are pinned to a commit, because a tag can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.flutter == 'stable' && 'any' || matrix.flutter }}
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+        if: matrix.flutter == 'stable' # the style belongs to the newest Dart
+      - run: flutter analyze --fatal-infos
+      - run: flutter test --coverage
+      - name: Coverage of 90% or more
+        if: matrix.os == 'ubuntu-latest' && matrix.flutter == 'stable'
+        run: |
+          awk -F: '/^LF/{all+=$2} /^LH/{hit+=$2} END {
+            p = 100 * hit / all
+            printf "Line coverage: **%.1f%%** (%d of %d)\n", p, hit, all
+            exit p < 90 }' coverage/lcov.info | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+      - name: The command runs in a real project
+        shell: bash
+        working-directory: example
+        run: |
+          dart run splash_events event ramadan --from 2027-02-08 --until 2027-03-09
+          dart run splash_events status | grep ramadan
+
+  package:
+    name: package score and dry run
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+      - run: flutter pub publish --dry-run
+      - name: pana, the tool behind the pub.dev score
+        # 10 points may be missing: they need pubspec.yaml on main, which a
+        # pull request cannot change before it is merged.
+        run: |
+          sudo apt-get install -y -qq webp
+          dart pub global activate pana
+          dart pub global run pana --no-warning --exit-code-threshold 10 . | tee pana.txt
+          code="${PIPESTATUS[0]}"
+          { echo '```'; tail -40 pana.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+      - name: No image, video or animation file in lib/
+        run: test -z "$(find lib -type f ! -name '*.dart')"
+      - name: The pictures of every event
+        run: flutter test tool/render_scenes_test.dart
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: events
+          path: doc/events.png
+
+  android:
+    name: android ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lowest we allow, the last one before the Android 12 splash, the
+        # first one with it, and a new one.
+        api: [24, 30, 31, 35]
+        include:
+          - cores: 4
+            ram: 4096M
+            options: -feature -HardwareDecoder -camera-back none -camera-front none
+          # Android 7 freezes right after it boots with the settings above.
+          - { api: 24, cores: 2, ram: '', options: '' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: '21' }
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with: { channel: stable, cache: true }
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # The emulator itself crashes (its RenderThread, on the host) when Impeller
+      # draws a video and there is no graphics card. Only this test app is
+      # changed; the release build below keeps Impeller.
+      - name: Draw with Skia on this emulator
+        if: matrix.api >= 30
+        run: |
+          sed -i 's#</application>#<meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="false" /></application>#' example/android/app/src/main/AndroidManifest.xml
+          grep -q EnableImpeller example/android/app/src/main/AndroidManifest.xml
+      - name: Build before the emulator needs the memory
+        working-directory: example
+        run: flutter build apk --debug
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          disable-animations: false # the package stops moving when they are off
+          ram-size: ${{ matrix.ram }}
+          cores: ${{ matrix.cores }}
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim ${{ matrix.options }}
+          working-directory: example
+          # One line for each test as it ends. The GitHub report lists tests as
+          # passed even when the emulator died in the middle.
+          script: |
+            adb logcat -c || true
+            adb logcat > ../logcat.txt 2>&1 &
+            timeout 600 flutter test integration_test -d emulator-5554 --reporter expanded
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: logcat-${{ matrix.api }}
+          path: logcat.txt
+
+  android-release:
+    name: android release build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: '21' }
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with: { channel: stable, cache: true }
+      - run: flutter build apk --release
+        working-directory: example
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: example-apk
+          path: example/build/app/outputs/flutter-apk/app-release.apk
+
+  ios:
+    name: ios simulator and release build
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with: { channel: stable, cache: true }
+      - name: Start an iPhone
+        run: |
+          id=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; print([d["udid"] for v in json.load(sys.stdin)["devices"].values() for d in v if d["name"].startswith("iPhone")][-1])')
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id"
+          echo "IPHONE=$id" >> "$GITHUB_ENV"
+      - run: flutter test integration_test -d "$IPHONE" --reporter expanded
+        working-directory: example
+      - run: flutter build ios --release --no-codesign
+        working-directory: example
+
+  dependencies:
+    name: known problems in dependencies
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+
+  # The one check that main and development require. A new job is added here,
+  # and the branch rules never change.
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [test, package, android, android-release, ios, dependencies]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed, or was not needed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) exit 1 ;; esac
+          done

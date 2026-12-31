@@ -1,0 +1,38 @@
+name: splash_events
+description: >-
+  Seasonal animations for your Flutter splash. Put Christmas, Ramadan or Eid over
+  a video, image or existing intro, and switch them live without a new release.
+version: 0.1.0
+repository: https://github.com/hakemm663/splash_events
+issue_tracker: https://github.com/hakemm663/splash_events/issues
+topics: [splash, splash-screen, animation, video, holidays]
+
+screenshots:
+  - description: The six events over a splash, drawn in code.
+    path: doc/events.png
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+platforms:
+  android:
+  ios:
+
+executables:
+  splash_events:
+
+dependencies:
+  args: ^2.7.0
+  crypto: ^3.0.6
+  flutter:
+    sdk: flutter
+  http: ^1.5.0
+  path_provider: ^2.1.5
+  video_player: ^2.14.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  video_player_platform_interface: ^6.4.0

@@ -1,0 +1,12 @@
+.github/
+.idea/
+build/
+coverage/
+tool/
+doc/*
+!doc/events.png
+example/android/
+example/ios/
+example/integration_test/
+*.iml
+CONTRIBUTING.md
