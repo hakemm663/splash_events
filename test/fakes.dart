@@ -13,6 +13,15 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
   Object? failWith;
   bool hang = false;
 
+  /// Lets a video start that was made while [hang] was true.
+  void start() => _events.values.last.add(
+    VideoEvent(
+      eventType: VideoEventType.initialized,
+      duration: length,
+      size: const Size(540, 1170),
+    ),
+  );
+
   Duration length = const Duration(seconds: 2);
 
   void finish() =>

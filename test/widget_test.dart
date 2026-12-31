@@ -139,6 +139,23 @@ void main() {
     expect((finished, pressed), (1, 0));
   });
 
+  testWidgets('a video that is ready only after the skip never plays', (
+    tester,
+  ) async {
+    videos.hang = true;
+    await tester.pumpWidget(gate(film));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tapAt(const Offset(400, 300));
+    await settle(tester);
+    expect(finished, 1);
+    videos.start();
+    await settle(tester);
+    await tester.pump(const Duration(seconds: 10));
+    expect(videos.calls, contains('dispose'));
+    expect(videos.calls, isNot(contains('play')));
+    expect(finished, 1);
+  });
+
   testWidgets('waits for the app, but not for ever', (tester) async {
     final ready = Completer<void>();
     const still = Splash.widget(Text('logo'), duration: Duration(seconds: 1));

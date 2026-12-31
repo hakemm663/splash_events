@@ -139,6 +139,8 @@ class _SplashEventsState extends State<SplashEvents>
     SplashVideo? toSave;
     final splash = widget.splash;
     switch (splash) {
+      case _ when _leaving:
+        break; // Skipped before there was anything to show.
       case VideoSplash() when _still:
         _hold(const Duration(milliseconds: 1200));
       case VideoSplash():
@@ -226,7 +228,8 @@ class _SplashEventsState extends State<SplashEvents>
         await _store.dropVideo(saved);
       }
     }
-    if (!mounted) {
+    // The user may have skipped while it was loading.
+    if (!mounted || _leaving) {
       unawaited(video?.dispose());
       return wanted;
     }
@@ -265,7 +268,7 @@ class _SplashEventsState extends State<SplashEvents>
   }
 
   void _hold(Duration time) {
-    if (!mounted) return;
+    if (!mounted || _leaving) return;
     _show();
     _end = Timer(time, _done);
   }
@@ -303,6 +306,7 @@ class _SplashEventsState extends State<SplashEvents>
       _out.forward().orCancel.then<void>((_) {
         if (!mounted) return;
         setState(() => _gone = true);
+        _releaseFirstFrame();
         final video = _video?..removeListener(_onVideo);
         _video = null;
         unawaited(video?.dispose());
