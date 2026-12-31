@@ -1,6 +1,6 @@
 # Contributing
 
-1. Branch from `development`, and open the pull request against it.
+1. Branch from `main`, and open the pull request against it.
 2. Run the checks below. CI runs them again on Linux, macOS and Windows, and
    plays the example on Android and iOS.
 3. A bug fix comes with a test that fails without it.
@@ -27,6 +27,6 @@ name to `builtInEventIds` and the list in `lib/src/cli.dart`.
 
 ## Release
 
-Merge `development` into `main`, set the version in `pubspec.yaml` and
+Set the version in `pubspec.yaml` and
 `CHANGELOG.md`, then push the tag `v<version>`. `publish.yml` runs every check
 again and waits for an approval before it uploads.

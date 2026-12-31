@@ -270,6 +270,9 @@ of the phone, English and Arabic are included, and you can add others.
 - A network video streams on the very first start. On a slow connection the
   poster is shown instead, and the saved video plays the next time.
 - The dates use the clock of the phone.
+- Android 7.0 does not trust Let's Encrypt certificates, which GitHub and many
+  other hosts use. There the poster is shown and the bundled event plays. Android
+  7.1.1 and newer are fine.
 - Android and iOS only.
 
 ## How it is tested
@@ -277,6 +280,8 @@ of the phone, English and Arabic are included, and you can add others.
 Every pull request runs unit, widget and command line tests on Linux, macOS and
 Windows with the oldest and the newest Flutter. Then the example plays real
 videos on emulators with Android 7, 11, 12 and 15 and on an iPhone simulator.
+The emulators from Android 11 on draw with Skia, because the emulator crashes when
+Impeller draws a video without a graphics card.
 See the [latest runs](https://github.com/hakemm663/splash_events/actions/workflows/ci.yml).
 
 ## License

@@ -7,10 +7,11 @@ import 'package:integration_test/integration_test.dart';
 import 'package:splash_events/splash_events.dart';
 import 'package:video_player/video_player.dart';
 
-const _remoteVideo =
-    'https://raw.githubusercontent.com/hakemm663/splash_events/live-demo/intro.mp4';
-const _manifest =
-    'https://raw.githubusercontent.com/hakemm663/splash_events/live-demo/test.json';
+// Not raw.githubusercontent.com: Android 7.0 does not know the root of its
+// certificate (ISRG Root X1, added in Android 7.1.1).
+const _host = 'https://cdn.jsdelivr.net/gh/hakemm663/splash_events@live-demo';
+const _remoteVideo = '$_host/intro.mp4';
+const _manifest = '$_host/test.json';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
