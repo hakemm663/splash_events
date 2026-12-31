@@ -9,7 +9,7 @@
 dart format .
 flutter analyze --fatal-infos
 flutter test
-flutter test tool/render_scenes_test.dart   # draws doc/events.png
+tool/banner.sh   # draws doc/banner.png and doc/events.png, needs Chrome
 cd example && flutter test integration_test # needs a phone or an emulator
 ```
 

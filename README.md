@@ -1,17 +1,28 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/hakemm663/splash_events/main/doc/events.png" alt="Six phones with the Christmas, New Year, Ramadan, Eid al-Fitr, Eid al-Adha and Easter events" width="100%">
+  <img src="https://raw.githubusercontent.com/hakemm663/splash_events/main/doc/banner.png" alt="splash_events: one terminal command puts Christmas or Ramadan over the splash of an app, another one brings the plain splash back" width="100%">
 </p>
 
 <p align="center">
   <a href="https://pub.dev/packages/splash_events"><img src="https://img.shields.io/pub/v/splash_events?label=pub.dev&color=0175C2&logo=dart" alt="pub version"></a>
+  <a href="https://pub.dev/packages/splash_events/score"><img src="https://img.shields.io/pub/points/splash_events?label=points&color=0175C2" alt="pub points"></a>
   <a href="https://github.com/hakemm663/splash_events/actions/workflows/ci.yml"><img src="https://github.com/hakemm663/splash_events/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-BSD--3--Clause-blue" alt="License: BSD-3-Clause"></a>
+  <a href="https://github.com/hakemm663/splash_events/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-BSD--3--Clause-blue" alt="License: BSD-3-Clause"></a>
 </p>
 
-# splash_events
+<p align="center">
+  <b>Christmas, Ramadan or Eid over your Flutter splash,<br>switched on and off without a new release.</b>
+</p>
 
-**Christmas, Ramadan or Eid over your Flutter splash, switched on and off
-without a new release.**
+<p align="center">
+  <a href="#events">Events</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#switch-events-live">Switch events live</a> ·
+  <a href="#safety">Safety</a> ·
+  <a href="#limits">Limits</a> ·
+  <a href="#how-it-is-tested">How it is tested</a>
+</p>
+
+---
 
 Your intro stays as it is. The package draws the event over it, for a video from
 your server, a video in the app, an image, or an intro you built yourself. When
@@ -24,6 +35,21 @@ the event ends, the plain intro is back.
   already installed.
 - **Never in the way.** Offline, a broken video or a server that is down: the app
   opens anyway.
+
+## Events
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/hakemm663/splash_events/main/doc/events.png" alt="Six phones with the Christmas, New Year, Ramadan, Eid al-Fitr, Eid al-Adha and Easter events" width="100%">
+</p>
+
+| Name | Shows |
+|---|---|
+| `christmas` | Snow, a lit tree, a snowman, gifts, a string of lights, a hat on your logo |
+| `new_year` | Fireworks, confetti, a city at night |
+| `ramadan` | Swinging lanterns, a crescent, a mosque, the iftar cannon |
+| `eid_al_fitr` | An ornate crescent, fireworks, lanterns |
+| `eid_al_adha` | Sheep, a crescent, a mosque, lanterns |
+| `easter` | Painted eggs, flowers, butterflies |
 
 ## Quick start
 
@@ -131,16 +157,7 @@ any more. `video` only replaces the video of a `Splash.network`.
 
 </details>
 
-## Events
-
-| Name | Shows |
-|---|---|
-| `christmas` | Snow, a lit tree, a snowman, gifts, a string of lights, a hat on your logo |
-| `new_year` | Fireworks, confetti, a city at night |
-| `ramadan` | Swinging lanterns, a crescent, a mosque, the iftar cannon |
-| `eid_al_fitr` | An ornate crescent, fireworks, lanterns |
-| `eid_al_adha` | Sheep, a crescent, a mosque, lanterns |
-| `easter` | Painted eggs, flowers, butterflies |
+## Fit it to your app
 
 ### Your brand stays
 

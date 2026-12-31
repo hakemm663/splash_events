@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!-- The picture at the top of the README. tool/banner.sh turns it into doc/banner.png.
+     The terminal shows what the commands really print,
+     without the line with the dates. Fonts: SIL Open Font License. -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=block">
+<style>
+*{box-sizing:border-box;margin:0}
+html{background:transparent}
+body{width:1600px;height:716px;position:relative;overflow:hidden;border-radius:28px;color:#f3f7ff;font:400 28px/1.35 Outfit,sans-serif;
+ background:radial-gradient(760px 620px at 1190px 380px,#1b4c96 0,#12315f80 45%,transparent 75%),linear-gradient(160deg,#081226,#0a1a3a 60%,#0b2745)}
+body>svg.sky{position:absolute;inset:0}
+.left{position:absolute;left:76px;top:66px;width:716px}
+.name{display:flex;align-items:center;gap:26px}
+.name svg{width:104px;height:104px;flex:none;filter:drop-shadow(0 14px 30px #16c7a540)}
+h1{font-size:82px;font-weight:700;letter-spacing:-2.5px;line-height:1}
+p{margin:28px 0 34px;font-size:33px;line-height:1.3;color:#cfdcf5}
+.term{background:#050b19;border:1.5px solid #ffffff24;border-radius:18px;box-shadow:0 30px 60px #0008;overflow:hidden}
+.bar{height:46px;display:flex;align-items:center;gap:10px;padding:0 20px;background:#101b33}
+.bar i{width:13px;height:13px;border-radius:50%;background:#ff6b62}.bar i+i{background:#ffc24b}.bar i+i+i{background:#3ecf6d}
+pre{font:400 21.5px/1.58 'JetBrains Mono',monospace;padding:20px 24px 22px;color:#a9b9d8}
+pre b{font-weight:600;color:#fff}pre u{text-decoration:none;color:#38dcb8}pre em{font-style:normal;color:#ffc861}
+.ph{position:absolute;text-align:center}
+.ph div{border-radius:44px;padding:8px;background:linear-gradient(145deg,#5d6c8c,#1b2438 35%,#0b101d 70%,#46536f);box-shadow:0 34px 60px #000a}
+.ph img{display:block;width:100%;border-radius:36px}
+.ph span{display:block;margin-top:18px;font-size:25px;font-weight:500;color:#dfe8fb}
+.side div{border-radius:36px;padding:7px}.side img{border-radius:29px}
+</style>
+<body>
+<svg class="sky" width="1600" height="716"></svg>
+<div class="left">
+ <div class="name">
+  <svg viewBox="0 0 96 96"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2f8bff"/><stop offset="1" stop-color="#16c7a5"/></linearGradient></defs>
+   <rect width="96" height="96" rx="22" fill="url(#g)"/>
+   <path fill="#fff" fill-rule="evenodd" d="M48 15C56 29 72 41 72 57 72 71 61 81 48 81 35 81 24 71 24 57 24 41 40 29 48 15ZM48 40Q50 55 65 57 50 59 48 74 46 59 31 57 46 55 48 40Z"/></svg>
+  <h1>splash_events</h1>
+ </div>
+ <p>Dress your Flutter splash for the season,<br>live, without a new release.</p>
+ <div class="term"><div class="bar"><i></i><i></i><i></i></div>
+<pre><u>$</u> <b>dart run splash_events event <em>christmas</em> --live</b>
+Running now: <em>christmas</em>
+Published.
+<u>$</u> <b>dart run splash_events end --live</b>
+Running now: nothing, the plain splash
+Published.</pre></div>
+</div>
+<div class="ph side" style="left:866px;top:122px;width:222px"><div><img src="../build/render/plain.png"></div><span>Every day</span></div>
+<div class="ph side" style="left:1312px;top:122px;width:222px"><div><img src="../build/render/ramadan.png"></div><span>Ramadan</span></div>
+<div class="ph" style="left:1058px;top:34px;width:284px"><div><img src="../build/render/christmas.png"></div><span>Christmas</span></div>
+<script>
+// Stars, always in the same places.
+let n=7;const r=()=>(n=n*16807%2147483647)/2147483647;
+document.querySelector('.sky').innerHTML=Array.from({length:130},()=>[r()*1600,r()*716]).filter(([x,y])=>x>800||y<50||y>640||x<50).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${.7+r()*1.5}" fill="#dbe8ff" opacity="${.12+r()*.45}"/>`).join('');
+</script>
+</body>

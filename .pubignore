@@ -4,6 +4,7 @@ build/
 coverage/
 tool/
 doc/*
+!doc/banner.png
 !doc/events.png
 example/android/
 example/ios/

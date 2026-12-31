@@ -8,6 +8,8 @@ issue_tracker: https://github.com/hakemm663/splash_events/issues
 topics: [splash, splash-screen, animation, video, holidays]
 
 screenshots:
+  - description: One command puts an event over the splash of your app.
+    path: doc/banner.png
   - description: The six events over a splash, drawn in code.
     path: doc/events.png
 
