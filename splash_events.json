@@ -5,6 +5,10 @@
     {
       "event": "christmas",
       "from": "2026-12-31"
+    },
+    {
+      "event": "ramadan",
+      "from": "2026-12-31"
     }
   ]
 }
