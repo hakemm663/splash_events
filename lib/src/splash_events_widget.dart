@@ -439,16 +439,25 @@ class _SkipHint extends StatelessWidget {
       padding: EdgeInsets.only(
         bottom: (MediaQuery.maybeViewPaddingOf(context)?.bottom ?? 0) + 14,
       ),
-      child: Text(
-        label,
-        textDirection: RegExp('[\u0590-\u08FF]').hasMatch(label)
-            ? TextDirection.rtl
-            : TextDirection.ltr,
-        style: const TextStyle(
-          inherit: false,
-          fontSize: 13,
-          color: Color(0xCCFFFFFF),
-          shadows: [Shadow(color: Color(0x99000000), blurRadius: 6)],
+      // The event may put snow or grass behind the text.
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0x59000000),
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          child: Text(
+            label,
+            textDirection: RegExp('[\u0590-\u08FF]').hasMatch(label)
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+            style: const TextStyle(
+              inherit: false,
+              fontSize: 13,
+              color: Color(0xF2FFFFFF),
+            ),
+          ),
         ),
       ),
     ),

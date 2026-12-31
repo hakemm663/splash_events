@@ -5,7 +5,8 @@ import 'package:splash_events/splash_events.dart';
 /// `--dart-define=MANIFEST_URL=https://...`.
 const _manifestUrl = String.fromEnvironment(
   'MANIFEST_URL',
-  defaultValue: 'https://raw.githubusercontent.com/hakemm663/splash_events/live-demo/splash_events.json',
+  defaultValue:
+      'https://raw.githubusercontent.com/hakemm663/splash_events/live-demo/splash_events.json',
 );
 
 void main() => runApp(
