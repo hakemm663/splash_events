@@ -92,7 +92,7 @@ jobs:
   android:
     name: android ${{ matrix.api }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -100,8 +100,11 @@ jobs:
         # first one with it, and a new one.
         api: [24, 30, 31, 35]
         include:
-          - gpu: -gpu swiftshader_indirect -feature -HardwareDecoder
-          - { api: 24, gpu: -gpu swiftshader } # hangs with the other one
+          - cores: 4
+            ram: 4096M
+            options: -feature -HardwareDecoder -camera-back none -camera-front none
+          # Android 7 freezes right after it boots with the settings above.
+          - { api: 24, cores: 2, ram: '', options: '' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -132,9 +135,9 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: false # the package stops moving when they are off
-          ram-size: 4096M
-          cores: 4
-          emulator-options: -no-window ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
+          ram-size: ${{ matrix.ram }}
+          cores: ${{ matrix.cores }}
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim ${{ matrix.options }}
           working-directory: example
           # One line for each test as it ends. The GitHub report lists tests as
           # passed even when the emulator died in the middle.
