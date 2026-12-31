@@ -71,9 +71,12 @@ jobs:
       - run: flutter pub get
       - run: flutter pub publish --dry-run
       - name: pana, the tool behind the pub.dev score
+        # 10 points may be missing: they need pubspec.yaml on main, which a
+        # pull request cannot change before it is merged.
         run: |
+          sudo apt-get install -y -qq webp
           dart pub global activate pana
-          dart pub global run pana --no-warning --exit-code-threshold 0 . | tee pana.txt
+          dart pub global run pana --no-warning --exit-code-threshold 10 . | tee pana.txt
           code="${PIPESTATUS[0]}"
           { echo '```'; tail -40 pana.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit "$code"
