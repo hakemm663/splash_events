@@ -27,6 +27,7 @@ name to `builtInEventIds` and the list in `lib/src/cli.dart`.
 
 ## Release
 
-Set the version in `pubspec.yaml` and
-`CHANGELOG.md`, then push the tag `v<version>`. `publish.yml` runs every check
-again and waits for an approval before it uploads.
+1. Set the version in `pubspec.yaml` and `CHANGELOG.md`, and merge to `main`.
+2. Create a GitHub release with the new tag `v<version>` on `main`.
+3. `publish.yml` runs every check again. Approve the `pub.dev` environment in
+   the run, and it uploads to pub.dev.

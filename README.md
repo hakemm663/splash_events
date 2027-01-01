@@ -118,6 +118,42 @@ country, so the package never guesses them.
 
 Or leave it out, and upload the file yourself.
 
+<details>
+<summary><b>No server? A branch of your public GitHub repo is enough</b></summary>
+
+Keep the file on a branch of its own, so switching an event never touches the
+code of your app. In a new empty folder, add this `pubspec.yaml`:
+
+```yaml
+name: my_app_splash
+publish_to: none
+environment:
+  sdk: ^3.12.0
+dependencies:
+  flutter:
+    sdk: flutter
+  splash_events: ^0.1.0
+```
+
+Then, with your own repo in the two addresses:
+
+```sh
+git init -b splash-live
+git remote add origin https://github.com/you/your_app.git
+echo ".dart_tool/" > .gitignore
+flutter pub get
+dart run splash_events init --existing --publish-to git \
+  --manifest-url https://raw.githubusercontent.com/you/your_app/splash-live/splash_events.json
+git add . && git commit -m "Start" && git push -u origin splash-live
+```
+
+Give your app the same address as its manifest URL and release it once. From
+then on, run `event` and `end` with `--live` in this folder. Never merge this
+branch. GitHub caches the file for a few minutes. In a private repo the address
+does not work, because phones cannot sign in.
+
+</details>
+
 **When do users see it?** On their next start with internet. The splash uses the
 saved file at once and asks for a new one behind it. When the answer comes while
 the splash is still up, the event fades in right then. A cache in front of your
